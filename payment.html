@@ -107,7 +107,7 @@
                     <h3 class="title">Billing Address</h3>
                     <div class="input-box">
                         <span>Full Name :</span>
-                        <input type="text" id="billing_name" name="name" placeholder="Shihab Alim" required>
+                        <input type="text" id="billing_name" name="name" placeholder="Muhammad Isfak" required>
                     </div>
                     <div class="input-box">
                         <span>Email Address :</span>
@@ -157,7 +157,7 @@
                     
                     <div class="input-box">
                         <span>Account Holder Name :</span>
-                        <input type="text" id="account_holder" name="account_holder" placeholder="Shihab Alim" required>
+                        <input type="text" id="account_holder" name="account_holder" placeholder="Muhammad Isfak" required>
                     </div>
                     
                     <div class="input-box">
@@ -198,9 +198,9 @@
             // Populate user defaults
             const user = DriveXStore.getCurrentUser();
             if (user) {
-                document.getElementById('billing_name').value = user.name || 'Shihab Alim';
+                document.getElementById('billing_name').value = user.name || 'Muhammad Isfak';
                 document.getElementById('billing_email').value = user.email || 'user@drivex.com';
-                document.getElementById('account_holder').value = user.name || 'Shihab Alim';
+                document.getElementById('account_holder').value = user.name || 'Muhammad Isfak';
             }
 
             // Retrieve draft booking from store

@@ -138,7 +138,7 @@
     const DEMO_USERS = [
         {
             id: 'usr_01',
-            name: 'Shihab Alim',
+            name: 'Muhammad Isfak',
             email: 'user@drivex.com',
             password: 'password123',
             role: 'user',
@@ -248,6 +248,24 @@
             if (!getItem('cars', []).length) {
                 setItem('cars', DEFAULT_CARS);
             }
+        }
+        
+        // Migrate cached user name if old default exists
+        const existingUser = getItem('currentUser', null);
+        if (existingUser && existingUser.name === 'Shihab Alim') {
+            existingUser.name = 'Muhammad Isfak';
+            setItem('currentUser', existingUser);
+        }
+        const users = getItem('users', []);
+        let usersUpdated = false;
+        users.forEach(u => {
+            if (u.name === 'Shihab Alim') {
+                u.name = 'Muhammad Isfak';
+                usersUpdated = true;
+            }
+        });
+        if (usersUpdated) {
+            setItem('users', users);
         }
     }
 

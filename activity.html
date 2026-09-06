@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Activity - DriveX Transportation</title>
+    <meta name="description" content="View your DriveX ride history, past bookings, and trip details.">
+    <link rel="icon" type="image/jpeg" href="static/image/pickup.jpg">
+    
+    <!-- Fonts & Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Application Stylesheet -->
+    <link rel="stylesheet" href="static/user_dashboard.css">
+    <style>
+        .activity-container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 20px;
+        }
+        .activity-header {
+            background: linear-gradient(135deg, #141E30 0%, #243B55 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        .activity-header h1 {
+            margin: 0;
+            font-size: 28px;
+        }
+        .activities-section {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+        .activities-section h2 {
+            color: #141E30;
+            margin-bottom: 20px;
+            font-size: 22px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .activity-item {
+            padding: 22px;
+            border: 1px solid #eef0f3;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            transition: all 0.2s ease;
+            background: #fff;
+        }
+        .activity-item:hover {
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            border-color: #ccd8e6;
+        }
+        .activity-header-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            border-bottom: 1px solid #f0f3f6;
+            padding-bottom: 10px;
+        }
+        .activity-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #141E30;
+        }
+        .activity-status {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+        .activity-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+            margin-top: 10px;
+        }
+        .detail-item {
+            display: flex;
+            flex-direction: column;
+        }
+        .detail-label {
+            font-size: 11px;
+            color: #888;
+            margin-bottom: 4px;
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+        .detail-value {
+            font-size: 14px;
+            color: #333;
+            font-weight: 500;
+        }
+        .activity-date {
+            color: #999;
+            font-size: 12px;
+            margin-top: 15px;
+            padding-top: 10px;
+            border-top: 1px solid #f4f6f8;
+        }
+        .no-activities {
+            text-align: center;
+            padding: 50px 20px;
+            color: #888;
+        }
+        .btn-action {
+            background: #fff;
+            color: #141E30;
+            padding: 10px 20px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 14px;
+            display: inline-block;
+        }
+        .btn-action:hover {
+            background: #eef2f7;
+        }
+        @media (max-width: 768px) {
+            .activity-container {
+                padding: 0 10px;
+            }
+            .activity-header-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 8px;
+            }
+            .activity-details {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="top-header">
+        <div class="nav-bar">
+            <div class="logo">
+                <a href="index.html">DriveX</a>
+            </div>
+            <nav class="nav-links">
+                <a class="nav-link-a" href="user_dashboard.html">Dashboard</a>
+                <a class="nav-link-a" href="route.html">Ride</a>
+                <a class="nav-link-a" href="wallet.html">Wallet</a>
+                <a class="nav-link-a" href="activity.html" style="color: #4A90E2; font-weight: bold;">Activity</a>
+            </nav>
+            <div class="right-options">
+                <div class="user-menu">
+                    <span id="username">Shihab Alim</span> <i class="fas fa-user-circle"></i>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="activity-container">
+        <div class="activity-header">
+            <div>
+                <h1>My Activity</h1>
+                <p style="opacity: 0.85; margin: 5px 0 0 0; font-size: 14px;">Your ride bookings and transportation history</p>
+            </div>
+            <div>
+                <a href="route.html" class="btn-action"><i class="fas fa-plus"></i> Book a Ride</a>
+            </div>
+        </div>
+
+        <div class="activities-section">
+            <h2>
+                <span><i class="fas fa-history" style="color: #243B55;"></i> Completed & Confirmed Trips</span>
+                <span style="font-size: 13px; font-weight: normal; color: #666;" id="activityCount">0 trips</span>
+            </h2>
+
+            <div id="activitiesList">
+                <!-- Activities loaded dynamically -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="static/js/store.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const user = DriveXStore.getCurrentUser();
+            if (user) {
+                document.getElementById('username').textContent = user.name;
+            }
+
+            const activities = DriveXStore.getActivities();
+            const listEl = document.getElementById('activitiesList');
+            document.getElementById('activityCount').textContent = `${activities.length} trips`;
+
+            if (!activities || activities.length === 0) {
+                listEl.innerHTML = `
+                    <div class="no-activities">
+                        <i class="fas fa-car-side" style="font-size: 40px; color: #ccc; margin-bottom: 10px;"></i>
+                        <p style="font-size: 16px; margin: 0;">No activities yet.</p>
+                        <p style="font-size: 13px; margin-top: 5px;">Your ride bookings will appear here after payment.</p>
+                        <a href="route.html" style="color: #243B55; font-weight: 600; text-decoration: underline; margin-top: 10px; display: inline-block;">Start your first trip</a>
+                    </div>
+                `;
+                return;
+            }
+
+            listEl.innerHTML = activities.map(act => `
+                <div class="activity-item">
+                    <div class="activity-header-item">
+                        <div>
+                            <span class="activity-title">${act.car_name}</span>
+                            <span style="font-size: 12px; color: #888; margin-left: 8px;">(${act.booking_id || 'ID-REF'})</span>
+                        </div>
+                        <span class="activity-status"><i class="fas fa-check"></i> ${act.status || 'Confirmed'}</span>
+                    </div>
+                    <div class="activity-details">
+                        <div class="detail-item">
+                            <span class="detail-label">Vehicle Plate</span>
+                            <span class="detail-value">${act.plate_num || 'DHA-0000'}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Pickup Point</span>
+                            <span class="detail-value">${act.pickup}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Destination</span>
+                            <span class="detail-value">${act.dropoff}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Distance</span>
+                            <span class="detail-value">${parseFloat(act.distance_km || 0).toFixed(1)} km</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Total Fare</span>
+                            <span class="detail-value" style="color: #243B55; font-weight: 700;">BDT ${parseFloat(act.price || 0).toFixed(2)}</span>
+                        </div>
+                    </div>
+                    <div class="activity-date">
+                        <i class="far fa-calendar-alt"></i> Booked on: ${act.booking_time || act.created_at || 'Recently'}
+                    </div>
+                </div>
+            `).join('');
+        });
+    </script>
+</body>
+</html>

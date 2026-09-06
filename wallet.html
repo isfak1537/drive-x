@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Wallet - DriveX Transportation</title>
+    <meta name="description" content="View your DriveX wallet balance, ride expenditure, and transaction history.">
+    <link rel="icon" type="image/jpeg" href="static/image/pickup.jpg">
+    
+    <!-- Fonts & Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Application Stylesheet -->
+    <link rel="stylesheet" href="static/user_dashboard.css">
+    <style>
+        .wallet-container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 20px;
+        }
+        .wallet-header {
+            background: linear-gradient(135deg, #141E30 0%, #243B55 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        .wallet-header h1 {
+            margin: 0 0 10px 0;
+            font-size: 28px;
+        }
+        .balance-display {
+            font-size: 40px;
+            font-weight: bold;
+            margin: 10px 0 0 0;
+            color: #fff;
+        }
+        .transactions-section {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+        .transactions-section h2 {
+            color: #141E30;
+            margin-bottom: 20px;
+            font-size: 22px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .transaction-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px;
+            border-bottom: 1px solid #eef0f3;
+            transition: background-color 0.2s ease;
+        }
+        .transaction-item:hover {
+            background-color: #f8fafc;
+        }
+        .transaction-item:last-child {
+            border-bottom: none;
+        }
+        .transaction-info {
+            flex: 1;
+        }
+        .transaction-info h3 {
+            margin: 0 0 5px 0;
+            color: #141E30;
+            font-size: 16px;
+        }
+        .transaction-info p {
+            margin: 4px 0;
+            color: #666;
+            font-size: 13px;
+        }
+        .method-badge {
+            display: inline-block;
+            background: #eef3f8;
+            color: #243B55;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-weight: 600;
+            font-size: 11px;
+        }
+        .transaction-amount {
+            font-size: 18px;
+            font-weight: 700;
+            color: #dc3545;
+        }
+        .transaction-date {
+            color: #999;
+            font-size: 12px;
+        }
+        .no-transactions {
+            text-align: center;
+            padding: 50px 20px;
+            color: #888;
+        }
+        .btn-action {
+            background: #243B55;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 14px;
+            display: inline-block;
+        }
+        .btn-action:hover {
+            background: #141E30;
+        }
+        @media (max-width: 768px) {
+            .wallet-container {
+                padding: 0 10px;
+            }
+            .wallet-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .balance-display {
+                font-size: 32px;
+            }
+            .transaction-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+            .transaction-amount {
+                align-self: flex-start;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="top-header">
+        <div class="nav-bar">
+            <div class="logo">
+                <a href="index.html">DriveX</a>
+            </div>
+            <nav class="nav-links">
+                <a class="nav-link-a" href="user_dashboard.html">Dashboard</a>
+                <a class="nav-link-a" href="route.html">Ride</a>
+                <a class="nav-link-a" href="wallet.html" style="color: #4A90E2; font-weight: bold;">Wallet</a>
+                <a class="nav-link-a" href="activity.html">Activity</a>
+            </nav>
+            <div class="right-options">
+                <div class="user-menu">
+                    <span id="username">Shihab Alim</span> <i class="fas fa-user-circle"></i>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="wallet-container">
+        <div class="wallet-header">
+            <div>
+                <h1>My Wallet</h1>
+                <p style="opacity: 0.85; margin: 0; font-size: 14px;">Total Spent on Rides</p>
+                <div class="balance-display" id="totalBalanceDisplay">BDT 0.00</div>
+            </div>
+            <div>
+                <a href="route.html" class="btn-action" style="background: #fff; color: #141E30;"><i class="fas fa-car"></i> Book New Ride</a>
+            </div>
+        </div>
+
+        <div class="transactions-section">
+            <h2>
+                <span><i class="fas fa-receipt" style="color: #243B55;"></i> Transaction History</span>
+                <span style="font-size: 13px; font-weight: normal; color: #666;" id="transactionCount">0 transactions</span>
+            </h2>
+
+            <div id="transactionsList">
+                <!-- Transactions rendered dynamically -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="static/js/store.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const user = DriveXStore.getCurrentUser();
+            if (user) {
+                document.getElementById('username').textContent = user.name;
+            }
+
+            const totalSpent = DriveXStore.getTotalSpent();
+            document.getElementById('totalBalanceDisplay').textContent = `BDT ${totalSpent.toFixed(2)}`;
+
+            const transactions = DriveXStore.getTransactions();
+            const listEl = document.getElementById('transactionsList');
+            document.getElementById('transactionCount').textContent = `${transactions.length} transactions`;
+
+            if (!transactions || transactions.length === 0) {
+                listEl.innerHTML = `
+                    <div class="no-transactions">
+                        <i class="fas fa-wallet" style="font-size: 40px; color: #ccc; margin-bottom: 10px;"></i>
+                        <p style="font-size: 16px; margin: 0;">No transactions yet.</p>
+                        <p style="font-size: 13px; margin-top: 5px;">Your completed payments will appear here.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            listEl.innerHTML = transactions.map(t => `
+                <div class="transaction-item">
+                    <div class="transaction-info">
+                        <h3>${t.description}</h3>
+                        <p>Payment Method: <span class="method-badge">${t.payment_method}</span> • Status: <span style="color: #28a745; font-weight: 500;">${t.status}</span></p>
+                        <p class="transaction-date"><i class="far fa-clock"></i> ${t.created_at || 'Just now'}</p>
+                    </div>
+                    <div class="transaction-amount">
+                        - BDT ${(parseFloat(t.amount) || 0).toFixed(2)}
+                    </div>
+                </div>
+            `).join('');
+        });
+    </script>
+</body>
+</html>

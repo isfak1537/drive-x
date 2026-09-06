@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Choose Your Ride - DriveX Transportation</title>
+    <meta name="description" content="Select your pickup point, choose from available cars, and see live fare estimates.">
+    <link rel="icon" type="image/jpeg" href="static/image/pickup.jpg">
+    
+    <!-- Fonts & Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Leaflet & Routing -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet-routing-machine/dist/leaflet-routing-machine.css" />
+    
+    <!-- Application Stylesheet -->
+    <link rel="stylesheet" href="static/route.css">
+    <style>
+        .select-car-btn {
+            background-color: #243B55;
+            color: #fff;
+            padding: 8px 16px;
+            border-radius: 6px;
+            border: none;
+            font-weight: 600;
+            font-size: 13px;
+            cursor: pointer;
+            transition: background 0.2s;
+            margin-top: 10px;
+        }
+        .select-car-btn:hover {
+            background-color: #141E30;
+        }
+        .pickup-badge-pill {
+            display: inline-block;
+            background: #eef3f8;
+            color: #243B55;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+        .distance-summary-card {
+            background: #fff;
+            border-radius: 8px;
+            padding: 12px 16px;
+            margin-top: 15px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+            border-left: 4px solid #243B55;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo"><a href="index.html">Drive X</a></div>
+        <ul class="menu">
+            <li><a href="route.html" style="color: #ccc;">Ride</a></li>
+            <li><a href="user_dashboard.html">Dashboard</a></li>
+            <li><a href="wallet.html">Wallet</a></li>
+            <li><a href="activity.html">Activity</a></li>
+        </ul>
+        <div class="user-menu" id="userMenuToggle">
+            <span id="headerUsername">Shihab Alim</span> <i class="fas fa-user-circle"></i>
+            <div id="floating-window" class="floating-window">
+                <div class="floating-header">
+                    <span class="username" id="dropdownUsername">Shihab Alim</span>
+                    <div class="profile-icon">👤</div>
+                </div>
+                <div class="floating-buttons">
+                    <button type="button" onclick="window.location.href='wallet.html'">Wallet</button>
+                    <button type="button" onclick="window.location.href='activity.html'">Activity</button>
+                </div>
+                <hr style="border: 0; border-top: 1px solid #eee; margin: 10px 0;" />
+                <ul class="menu-options">
+                    <li onclick="window.location.href='user_dashboard.html'">User Dashboard</li>
+                    <li onclick="window.location.href='employee_dashboard.html'">Fleet Manager</li>
+                </ul>
+                <button type="button" class="sign-out" onclick="handleLogout()">Sign out</button>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- Ride Selection Controls -->
+        <div class="ride-selection">
+            <h2>Get a ride</h2>
+            <div class="input-group" style="position: relative;">
+                <label for="pickup">Pickup location</label>
+                <input type="text" id="pickup" placeholder="Enter pickup location" autocomplete="off">
+                <div id="pickup-suggestions" class="suggestions" style="position: absolute; width: 100%;"></div>
+            </div>
+            <div class="input-group" style="position: relative;">
+                <label for="dropoff">Dropoff location</label>
+                <input type="text" id="dropoff" placeholder="Enter dropoff location" autocomplete="off">
+                <div id="dropoff-suggestions" class="suggestions" style="position: absolute; width: 100%;"></div>
+            </div>
+            <div class="input-group">
+                <label for="pickup-time">Pickup time</label>
+                <select id="pickup-time">
+                    <option value="now">Pickup now</option>
+                    <option value="later">Pickup later (in 30 mins)</option>
+                </select>
+            </div>
+
+            <div class="distance-summary-card">
+                <div style="font-size: 12px; color: #777;">Trip Distance & Estimate</div>
+                <div style="font-size: 18px; font-weight: 700; color: #141E30; margin-top: 4px;" id="distance-display">12.5 km</div>
+                <div style="font-size: 13px; color: #28a745; font-weight: 600;" id="base-rate-text">Rate: BDT 25 / km</div>
+            </div>
+
+            <div style="margin-top: 15px; font-size: 12px; color: #666; line-height: 1.4;">
+                <i class="fas fa-info-circle" style="color: #243B55;"></i> Click any of the <strong>red pickup markers</strong> on the map to switch vehicle stations.
+            </div>
+        </div>
+
+        <!-- Available Cars Panel -->
+        <div class="ride-options" id="rideOptionsContainer" style="display: flex;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                <h1 style="font-size: 1.3rem; margin: 0;">Choose a ride</h1>
+                <span class="pickup-badge-pill" id="activeHubBadge">Hub 1 (Uttara / Mirpur)</span>
+            </div>
+
+            <div id="carsListWrapper">
+                <!-- Dynamically Rendered Cars -->
+            </div>
+        </div>
+
+        <!-- Map Container -->
+        <div id="map" class="map-container"></div>       
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"></script>
+    <script src="https://unpkg.com/leaflet-routing-machine/dist/leaflet-routing-machine.js"></script>
+    <script src="static/js/store.js"></script>
+    <script>
+        // Load User Info
+        const currentUser = DriveXStore.getCurrentUser();
+        if (currentUser) {
+            document.getElementById('headerUsername').textContent = currentUser.name;
+            document.getElementById('dropdownUsername').textContent = currentUser.name;
+        }
+
+        // Toggle user menu
+        const userMenuToggle = document.getElementById("userMenuToggle");
+        const floatingWindow = document.getElementById("floating-window");
+        userMenuToggle.addEventListener("click", (e) => {
+            e.stopPropagation();
+            floatingWindow.classList.toggle("visible");
+        });
+        window.addEventListener("click", () => floatingWindow.classList.remove("visible"));
+
+        function handleLogout() {
+            DriveXStore.logout();
+            window.location.href = 'index.html';
+        }
+
+        // Global State
+        let map;
+        let routeControl = null;
+        let pickupLocation = null;
+        let dropoffLocation = null;
+        let currentDistanceKm = 10.0;
+        let activePickupPointId = '1';
+        let debounceTimer;
+
+        const pickupInput = document.getElementById('pickup');
+        const dropoffInput = document.getElementById('dropoff');
+        const distanceDisplay = document.getElementById('distance-display');
+
+        // Parse URL Query Params
+        const urlParams = new URLSearchParams(window.location.search);
+        const initialPickup = urlParams.get('pickup') || 'DriveX Pickup Point 1';
+        const initialDropoff = urlParams.get('dropoff') || 'Gulshan 2 Circle, Dhaka';
+
+        pickupInput.value = initialPickup;
+        dropoffInput.value = initialDropoff;
+
+        // Initialize Map
+        map = L.map('map', { zoomControl: true }).setView([23.8103, 90.4125], 12);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19,
+            attribution: '© OpenStreetMap contributors'
+        }).addTo(map);
+
+        // Add Hub Markers
+        const pickupPoints = DriveXStore.getPickupPoints();
+        const markerMap = {};
+
+        pickupPoints.forEach(point => {
+            const marker = L.marker([point.lat, point.lon], {
+                icon: L.icon({
+                    iconUrl: 'static/image/pickup.jpg',
+                    iconSize: [42, 42],
+                    iconAnchor: [21, 21],
+                    popupAnchor: [0, -20]
+                })
+            }).addTo(map);
+
+            marker.bindPopup(`<strong>${point.name}</strong><br>${point.area}<br><button onclick="selectHub('${point.id}')" style="margin-top:5px; padding:4px 8px; font-size:11px; cursor:pointer;">Select this Hub</button>`);
+
+            marker.on('click', () => {
+                selectHub(point.id);
+            });
+
+            markerMap[point.id] = marker;
+        });
+
+        function selectHub(hubId) {
+            activePickupPointId = String(hubId);
+            const point = DriveXStore.getPickupPointById(hubId);
+            if (point) {
+                pickupInput.value = point.name;
+                pickupLocation = { lat: point.lat, lon: point.lon };
+                document.getElementById('activeHubBadge').textContent = point.name.replace('DriveX ', '');
+                renderCars();
+                if (dropoffLocation) {
+                    showRoute(pickupLocation, dropoffLocation);
+                }
+            }
+        }
+
+        // Render Cars List
+        function renderCars() {
+            const cars = DriveXStore.getCarsByPickupPoint(activePickupPointId);
+            const wrapper = document.getElementById('carsListWrapper');
+            wrapper.innerHTML = '';
+
+            if (cars.length === 0) {
+                wrapper.innerHTML = '<div style="padding: 20px; text-align: center; color: #888;">No vehicles currently stationed at this hub.</div>';
+                return;
+            }
+
+            cars.forEach(car => {
+                const totalEstimatedPrice = Math.round(currentDistanceKm * car.price_per_km);
+                const carCard = document.createElement('div');
+                carCard.className = 'ride-option';
+                carCard.style.display = 'flex';
+                carCard.style.flexDirection = 'column';
+                carCard.style.alignItems = 'stretch';
+                carCard.innerHTML = `
+                    <div class="ride-type" style="display: flex; align-items: center; justify-content: space-between;">
+                        <img src="static/image/${car.image_url || 'default.jpg'}" alt="${car.name}" style="width: 85px; height: 60px; object-fit: cover; border-radius: 6px;">
+                        <div class="details" style="flex: 1; margin-left: 15px;">
+                            <h4 style="margin: 0; font-size: 16px; color: #141E30;">${car.name}</h4>
+                            <p style="margin: 4px 0 0 0; font-size: 12px; color: #666;">${car.model} • ${car.capacity} Seats • ${car.color}</p>
+                            <p style="margin: 2px 0 0 0; font-size: 11px; color: #888;">Plate: ${car.plate_num}</p>
+                        </div>
+                        <div class="ride-price" style="text-align: right;">
+                            <div style="font-size: 17px; font-weight: 700; color: #243B55;">BDT ${totalEstimatedPrice}</div>
+                            <div style="font-size: 11px; color: #888;">BDT ${car.price_per_km}/km</div>
+                        </div>
+                    </div>
+                    <div style="margin-top: 10px; display: flex; justify-content: space-between; align-items: center;">
+                        <span style="font-size: 12px; color: #555;">${car.description}</span>
+                        <button type="button" class="select-car-btn" onclick="selectCarForBooking('${car.id}', ${totalEstimatedPrice})">Select This Car</button>
+                    </div>
+                `;
+                wrapper.appendChild(carCard);
+            });
+        }
+
+        // Select Car & Navigate to Payment
+        function selectCarForBooking(carId, calculatedFare) {
+            const car = DriveXStore.getCarById(carId);
+            if (!car) return;
+
+            const pickupVal = pickupInput.value.trim() || 'DriveX Pickup Point 1';
+            const dropoffVal = dropoffInput.value.trim() || 'Gulshan 2, Dhaka';
+
+            const bookingDraft = {
+                car_id: car.id,
+                car_name: car.name,
+                model: car.model,
+                car_image: car.image_url || 'default.jpg',
+                plate_num: car.plate_num,
+                pickup: pickupVal,
+                dropoff: dropoffVal,
+                distance_km: currentDistanceKm,
+                price: calculatedFare,
+                booking_time: new Date().toLocaleString()
+            };
+
+            DriveXStore.setActiveBooking(bookingDraft);
+            window.location.href = 'payment.html';
+        }
+
+        // Routing & Geocoding
+        async function fetchCoordinates(query) {
+            // Check known points first
+            const hub1 = pickupPoints[0];
+            const hub2 = pickupPoints[1];
+            const q = query.toLowerCase();
+            if (q.includes('point 1') || q.includes('uttara')) return { lat: hub1.lat, lon: hub1.lon };
+            if (q.includes('point 2') || q.includes('airport')) return { lat: hub2.lat, lon: hub2.lon };
+            if (q.includes('gulshan')) return { lat: 23.7925, lon: 90.4078 };
+            if (q.includes('banani')) return { lat: 23.7937, lon: 90.4043 };
+            if (q.includes('dhanmondi')) return { lat: 23.7509, lon: 90.3735 };
+
+            try {
+                const response = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}`, {
+                    headers: { "User-Agent": "DriveX-Transportation/1.0" }
+                });
+                const data = await response.json();
+                return data.length > 0 ? { lat: parseFloat(data[0].lat), lon: parseFloat(data[0].lon) } : null;
+            } catch (err) {
+                console.warn("Geocoding fetch fallback:", err);
+                return { lat: 23.7925, lon: 90.4078 };
+            }
+        }
+
+        function calculateHaversineKm(lat1, lon1, lat2, lon2) {
+            const R = 6371;
+            const dLat = (lat2 - lat1) * Math.PI / 180;
+            const dLon = (lon2 - lon1) * Math.PI / 180;
+            const a = Math.sin(dLat/2) * Math.sin(dLat/2) +
+                      Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+                      Math.sin(dLon/2) * Math.sin(dLon/2);
+            const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+            return Math.max(2.5, Math.round(R * c * 1.25 * 10) / 10);
+        }
+
+        function showRoute(p1, p2) {
+            if (!p1 || !p2) return;
+
+            const dist = calculateHaversineKm(p1.lat, p1.lon, p2.lat, p2.lon);
+            currentDistanceKm = dist;
+            distanceDisplay.textContent = `${dist.toFixed(1)} km`;
+            renderCars();
+
+            if (routeControl) {
+                routeControl.setWaypoints([L.latLng(p1.lat, p1.lon), L.latLng(p2.lat, p2.lon)]);
+            } else {
+                routeControl = L.Routing.control({
+                    waypoints: [L.latLng(p1.lat, p1.lon), L.latLng(p2.lat, p2.lon)],
+                    draggableWaypoints: false,
+                    routeWhileDragging: false,
+                    lineOptions: { styles: [{ color: '#243B55', weight: 6 }] },
+                    show: false
+                }).addTo(map);
+
+                routeControl.on('routesfound', (e) => {
+                    const actualKm = e.routes[0].summary.totalDistance / 1000;
+                    if (actualKm > 0.5) {
+                        currentDistanceKm = Math.round(actualKm * 10) / 10;
+                        distanceDisplay.textContent = `${currentDistanceKm.toFixed(1)} km`;
+                        renderCars();
+                    }
+                });
+            }
+
+            // Adjust view on desktop without breaking layout
+            setTimeout(() => {
+                map.invalidateSize();
+                const bounds = L.latLngBounds([p1.lat, p1.lon], [p2.lat, p2.lon]);
+                map.fitBounds(bounds, { padding: [40, 40] });
+            }, 200);
+        }
+
+        // Autocomplete Inputs
+        function setupInput(inputId, suggestionsId) {
+            const el = document.getElementById(inputId);
+            const box = document.getElementById(suggestionsId);
+
+            el.addEventListener('input', () => {
+                const q = el.value.trim();
+                if (q.length < 3) {
+                    box.innerHTML = '';
+                    return;
+                }
+                clearTimeout(debounceTimer);
+                debounceTimer = setTimeout(async () => {
+                    try {
+                        const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(q)}`, {
+                            headers: { "User-Agent": "DriveX-Transportation/1.0" }
+                        });
+                        const data = await res.json();
+                        box.innerHTML = '';
+                        (data || []).slice(0, 4).forEach(item => {
+                            const d = document.createElement('div');
+                            d.className = 'suggestion-item';
+                            d.textContent = item.display_name;
+                            d.addEventListener('click', () => {
+                                el.value = item.display_name;
+                                box.innerHTML = '';
+                                if (inputId === 'pickup') {
+                                    pickupLocation = { lat: parseFloat(item.lat), lon: parseFloat(item.lon) };
+                                } else {
+                                    dropoffLocation = { lat: parseFloat(item.lat), lon: parseFloat(item.lon) };
+                                }
+                                if (pickupLocation && dropoffLocation) showRoute(pickupLocation, dropoffLocation);
+                            });
+                            box.appendChild(d);
+                        });
+                    } catch (e) {
+                        console.warn("Suggestion fetch error:", e);
+                    }
+                }, 350);
+            });
+        }
+
+        setupInput('pickup', 'pickup-suggestions');
+        setupInput('dropoff', 'dropoff-suggestions');
+
+        // Initialize Route on Load
+        document.addEventListener('DOMContentLoaded', async () => {
+            renderCars();
+            pickupLocation = await fetchCoordinates(initialPickup);
+            dropoffLocation = await fetchCoordinates(initialDropoff);
+
+            if (pickupLocation && dropoffLocation) {
+                showRoute(pickupLocation, dropoffLocation);
+            }
+        });
+    </script>
+</body>
+</html>

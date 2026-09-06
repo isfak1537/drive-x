@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DriveX Transportation - Go Anywhere with DriveX</title>
+    <meta name="description" content="DriveX is a modern transportation and ride-booking platform offering transparent pricing, route estimation, and vehicle fleet management.">
+    <link rel="icon" type="image/jpeg" href="static/image/pickup.jpg">
+    
+    <!-- Open Graph / Meta -->
+    <meta property="og:title" content="DriveX Transportation">
+    <meta property="og:description" content="Go anywhere with DriveX ride-booking platform. Calculate trip fares and select your car.">
+    <meta property="og:image" content="static/image/driver.jpg">
+    
+    <!-- FontAwesome & Google Fonts -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Leaflet & Routing -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet-routing-machine/dist/leaflet-routing-machine.css" />
+    
+    <!-- Application Stylesheet -->
+    <link rel="stylesheet" href="static/home.css">
+</head>
+<body>
+    <header>
+        <div class="logo"><a href="index.html" style="color: white; text-decoration: none;">Drive X</a></div>
+        <ul class="menu">
+            <li><a href="route.html">Ride</a></li>
+            <li><a href="#drive-section">Drive</a></li>
+            <li><a href="#business-section">Business</a></li>
+            <li><a href="#about-section">About</a></li>
+        </ul>
+        <div class="header-auth">
+            <a href="login.html" class="login-link">Log in</a>
+            <a href="register.html" class="signup-btn">Sign up</a>
+        </div>
+    </header>
+    
+    <main>
+        <section class="main-content">
+            <div class="intro">
+                <h1>Go anywhere with<br> Drive X</h1>
+                <form id="ride-form" onsubmit="event.preventDefault(); handleSeePrice();">
+                    <div class="form-group" style="position: relative;">
+                        <label for="pickup-location">Pickup location</label>
+                        <input type="text" id="pickup-location" placeholder="Enter pickup location (e.g. Uttara, Dhaka)" autocomplete="off">
+                        <div id="suggestions" class="suggestions" style="position: absolute; width: 100%;"></div>
+                    </div>
+                    <div class="form-group" style="position: relative;">
+                        <label for="dropoff-location">Dropoff location</label>
+                        <input type="text" id="dropoff-location" placeholder="Enter dropoff location (e.g. Gulshan, Dhaka)" autocomplete="off">
+                        <div id="dropoff-suggestions" class="suggestions" style="position: absolute; width: 100%;"></div>
+                    </div>
+                    <button type="button" id="see-price-btn" onclick="handleSeePrice()">See Price</button>
+                </form>
+            </div>
+            <div id="map" class="hero-map"></div>
+        </section>
+
+        <section class="info" id="drive-section">
+            <div class="info-content">
+                <img src="static/image/driver.jpg" alt="Drive X Driver" id="driver-image">
+                <div class="info-text">
+                    <h1>Drive when you<br> want, make what<br> you need</h1>
+                    <p>Drive X is a user-centric ride-sharing system. Here you can find your desired car and go anywhere you want safely and reliably.</p>
+                    <div class="info-button">
+                        <button class="cta-button" onclick="window.location.href='register.html'">Get started</button>
+                        <p>Already have an account? <a href="login.html">Sign in</a></p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="info2" id="business-section">
+            <div class="info2-content">
+                <div class="info2-text">
+                    <h1>Drive X does not<br>depend on third-party<br> drivers.</h1>
+                    <p>By reducing dependency on third-party drivers, we're empowering individuals to have full access over their transportation with fixed transparent pricing.</p>
+                    <div class="info2-button">
+                        <button class="cta-button" onclick="window.location.href='register.html'">Get started</button>
+                        <p>Already have an account? <a href="login.html">Sign in</a></p>
+                    </div>
+                </div>
+                <img src="static/image/u4b.jpg" alt="Drive X for Business" id="u4b-image">
+            </div>
+        </section>
+    </main>
+
+    <footer id="about-section">
+        <div class="footer-container">
+            <div class="footer-section">
+                <h2>Drive X</h2>
+                <a href="user_dashboard.html">Visit Help Center</a>
+            </div>
+    
+            <div class="footer-links">
+                <div>
+                    <h3>Company</h3>
+                    <a href="index.html">About us</a>
+                    <a href="route.html">Our offerings</a>
+                    <a href="index.html#business-section">Newsroom</a>
+                    <a href="index.html">Careers</a>
+                </div>
+                <div>
+                    <h3>Products</h3>
+                    <a href="route.html">Ride</a>
+                    <a href="route.html">Drive</a>
+                    <a href="employee_dashboard.html">Fleet Management</a>
+                    <a href="user_dashboard.html">User Dashboard</a>
+                </div>
+                <div>
+                    <h3>Global citizenship</h3>
+                    <a href="index.html">Safety First</a>
+                    <a href="index.html">Diversity & Inclusion</a>
+                    <a href="index.html">Sustainability</a>
+                </div>
+                <div>
+                    <h3>Quick Access</h3>
+                    <a href="login.html">Sign In</a>
+                    <a href="register.html">Create Account</a>
+                    <a href="employee_dashboard.html">Employee Portal</a>
+                </div>
+            </div>
+    
+            <div class="footer-social">
+                <div class="social-icons">
+                    <a href="#" aria-label="Facebook"><i class="fab fa-facebook"></i></a>
+                    <a href="#" aria-label="Twitter"><i class="fab fa-twitter"></i></a>
+                    <a href="#" aria-label="YouTube"><i class="fab fa-youtube"></i></a>
+                    <a href="#" aria-label="LinkedIn"><i class="fab fa-linkedin"></i></a>
+                    <a href="#" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+                </div>
+                <div class="app-links">
+                    <a href="#"><img src="static/image/playstore.jpg" alt="Google Play"></a>
+                    <a href="#"><img src="static/image/appstore.jpg" alt="App Store"></a>
+                </div>
+            </div>
+    
+            <div class="footer-bottom">
+                <p>&copy; 2025 DriveX Technologies Inc. All rights reserved.</p>
+                <div class="footer-bottom-links">
+                    <a href="#">Privacy</a>
+                    <a href="#">Accessibility</a>
+                    <a href="#">Terms</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"></script>
+    <script src="https://unpkg.com/leaflet-routing-machine/dist/leaflet-routing-machine.js"></script>
+    <script src="static/js/store.js"></script>
+    
+    <script>
+        // Initialize Map
+        const map = L.map('map').setView([23.8103, 90.4125], 12);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19,
+            attribution: '© OpenStreetMap contributors'
+        }).addTo(map);
+
+        let marker;
+        let routeControl;
+        let pickupLocation = null;
+        let dropoffLocation = null;
+        let debounceTimer;
+
+        // Auto-complete inputs
+        const pickupInput = document.getElementById('pickup-location');
+        const dropoffInput = document.getElementById('dropoff-location');
+
+        pickupInput.addEventListener('input', function() {
+            handleInput(this, 'suggestions');
+        });
+
+        dropoffInput.addEventListener('input', function() {
+            handleInput(this, 'dropoff-suggestions');
+        });
+
+        function handleInput(inputElement, suggestionsElementId) {
+            const query = inputElement.value.trim();
+            if (query.length < 3) {
+                document.getElementById(suggestionsElementId).innerHTML = '';
+                return;
+            }
+            clearTimeout(debounceTimer);
+            debounceTimer = setTimeout(() => fetchSuggestions(query, suggestionsElementId), 350);
+        }
+
+        async function fetchSuggestions(query, suggestionsElementId) {
+            try {
+                const response = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}`, {
+                    headers: {
+                        "User-Agent": "DriveX-Transportation/1.0 (RideBookingDemo)"
+                    }
+                });
+
+                if (!response.ok) throw new Error(`Status: ${response.status}`);
+                const data = await response.json();
+                displaySuggestions(data, suggestionsElementId);
+            } catch (error) {
+                console.warn("Location suggestion fetch fallback:", error);
+                // Graceful fallback for mock locations if network rate limited
+                const mockDhaka = [
+                    { display_name: query + ", Dhaka, Bangladesh", lat: 23.8103, lon: 90.4125 },
+                    { display_name: "Uttara Sector 10, Dhaka", lat: 23.8770, lon: 90.3228 },
+                    { display_name: "Gulshan 2, Dhaka", lat: 23.7925, lon: 90.4078 },
+                    { display_name: "Dhanmondi 27, Dhaka", lat: 23.7509, lon: 90.3735 }
+                ];
+                displaySuggestions(mockDhaka, suggestionsElementId);
+            }
+        }
+
+        function displaySuggestions(data, suggestionsElementId) {
+            const suggestionsBox = document.getElementById(suggestionsElementId);
+            suggestionsBox.innerHTML = '';
+
+            if (!data || data.length === 0) {
+                suggestionsBox.innerHTML = '<div class="suggestion-item">No locations found.</div>';
+                return;
+            }
+
+            data.slice(0, 5).forEach(place => {
+                const suggestion = document.createElement('div');
+                suggestion.classList.add('suggestion-item');
+                suggestion.textContent = place.display_name;
+                suggestion.addEventListener('click', () => {
+                    if (suggestionsElementId === 'suggestions') {
+                        pickupInput.value = place.display_name;
+                        pickupLocation = { lat: parseFloat(place.lat), lon: parseFloat(place.lon) };
+                    } else {
+                        dropoffInput.value = place.display_name;
+                        dropoffLocation = { lat: parseFloat(place.lat), lon: parseFloat(place.lon) };
+                    }
+                    suggestionsBox.innerHTML = '';
+                    showLocationOnMap(parseFloat(place.lat), parseFloat(place.lon));
+
+                    if (pickupLocation && dropoffLocation) {
+                        showRoute(pickupLocation, dropoffLocation);
+                    }
+                });
+                suggestionsBox.appendChild(suggestion);
+            });
+        }
+
+        function showLocationOnMap(lat, lon) {
+            if (marker) map.removeLayer(marker);
+            marker = L.marker([lat, lon]).addTo(map);
+            map.setView([lat, lon], 13);
+        }
+
+        function showRoute(pickup, dropoff) {
+            if (routeControl) {
+                routeControl.setWaypoints([L.latLng(pickup.lat, pickup.lon), L.latLng(dropoff.lat, dropoff.lon)]);
+            } else {
+                routeControl = L.Routing.control({
+                    waypoints: [
+                        L.latLng(pickup.lat, pickup.lon),
+                        L.latLng(dropoff.lat, dropoff.lon)
+                    ],
+                    routeWhileDragging: true,
+                    lineOptions: { styles: [{ color: '#243B55', weight: 5 }] },
+                    show: false
+                }).addTo(map);
+            }
+        }
+
+        function handleSeePrice() {
+            const pickup = pickupInput.value.trim() || 'DriveX Pickup Point 1';
+            const dropoff = dropoffInput.value.trim() || 'Gulshan 2, Dhaka';
+            
+            // Navigate to route page with query params
+            const targetUrl = `route.html?pickup=${encodeURIComponent(pickup)}&dropoff=${encodeURIComponent(dropoff)}`;
+            window.location.href = targetUrl;
+        }
+
+        // Close suggestions on outside click
+        document.addEventListener('click', function(e) {
+            if (!pickupInput.contains(e.target)) document.getElementById('suggestions').innerHTML = '';
+            if (!dropoffInput.contains(e.target)) document.getElementById('dropoff-suggestions').innerHTML = '';
+        });
+    </script>
+</body>
+</html>

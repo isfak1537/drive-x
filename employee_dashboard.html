@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Fleet Dashboard - DriveX Transportation</title>
+    <meta name="description" content="DriveX staff portal for vehicle fleet administration, pickup hub assignments, and inventory search.">
+    <link rel="icon" type="image/jpeg" href="static/image/pickup.jpg">
+    
+    <!-- Fonts & Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Application Stylesheet -->
+    <link rel="stylesheet" href="static/employee_dashboard.css">
+    <style>
+        .active-tab {
+            font-weight: 700;
+            border-bottom: 2px solid #fff;
+            padding-bottom: 2px;
+        }
+        .action-del-btn {
+            background: #dc3545;
+            color: #fff;
+            padding: 4px 10px;
+            font-size: 12px;
+            border-radius: 4px;
+            border: none;
+            cursor: pointer;
+            width: auto;
+        }
+        .action-del-btn:hover {
+            background: #bd2130;
+        }
+        .notice-banner {
+            max-width: 1200px;
+            margin: 15px auto 0 auto;
+            background: #eef3f8;
+            border-left: 4px solid #243B55;
+            padding: 10px 16px;
+            border-radius: 6px;
+            font-size: 13px;
+            color: #333;
+        }
+        .status-pill {
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 11px;
+            font-weight: 600;
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div style="display: flex; justify-content: space-between; align-items: center; max-width: 1200px; margin: 0 auto; padding: 10px 20px;">
+            <div style="display: flex; align-items: center; gap: 15px;">
+                <h1 style="font-size: 24px; color: #141E30;"><a href="index.html" style="text-decoration: none; color: inherit;">DriveX</a></h1>
+                <span style="font-size: 14px; color: #666; font-weight: 500;">| Fleet Operations Portal</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 15px; font-size: 14px;">
+                <span id="staffName"><i class="fas fa-user-shield"></i> Nusrat Zahan (Supervisor)</span>
+                <a href="index.html" style="color: #dc3545; text-decoration: none; font-weight: 600;"><i class="fas fa-sign-out-alt"></i> Sign out</a>
+            </div>
+        </div>
+
+        <nav>
+            <ul>
+                <li><span style="font-weight: bold; color: #fff; font-size: 16px;">DriveX Fleet</span></li>
+                <div class="nav-tabs">
+                    <li><a href="#" class="nav-link active-tab" data-target="view-cars">View All Cars</a></li>
+                    <li><a href="#" class="nav-link" data-target="search-car">Search Cars</a></li>
+                    <li><a href="#" class="nav-link" data-target="add-car">Add New Car</a></li>
+                    <li><a href="#" class="nav-link" data-target="delete-car">Delete Car</a></li>
+                </div>
+                <li><a href="user_dashboard.html" style="font-size: 13px; color: #ddd;"><i class="fas fa-desktop"></i> Rider App</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <div class="notice-banner">
+        <i class="fas fa-info-circle" style="color: #243B55;"></i> <strong>Fleet Management:</strong> Real-time changes made here immediately update the vehicle inventory available for customer booking on the ride-selection page.
+    </div>
+
+    <main style="max-width: 1200px; margin: 0 auto;">
+        <!-- View All Cars Section (Default active) -->
+        <section id="view-cars" class="section visible">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                <h2 style="margin: 0;">Active Fleet Inventory</h2>
+                <span id="fleetCountBadge" class="status-pill">8 vehicles in service</span>
+            </div>
+
+            <div style="overflow-x: auto;">
+                <table id="allCarsTable">
+                    <thead>
+                        <tr>
+                            <th>Image</th>
+                            <th>VIN Number</th>
+                            <th>Vehicle Name</th>
+                            <th>Model / Trim</th>
+                            <th>Seats</th>
+                            <th>Color</th>
+                            <th>Plate Number</th>
+                            <th>Assigned Hub</th>
+                            <th>Rate (BDT/km)</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="allCarsTbody">
+                        <!-- Populated dynamically via store.js -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Search Car Section -->
+        <section id="search-car" class="section">
+            <h2>Search Fleet Vehicles</h2>
+            <form id="searchCarForm" onsubmit="event.preventDefault(); performSearch();">
+                <div class="form-group">
+                    <label for="search_query">Search by Name, Model, VIN, or Plate:</label>
+                    <input type="text" id="search_query" name="search_query" placeholder="e.g. Corolla, Noah, VIN-DX-1001, White" oninput="performSearch()">
+                </div>
+            </form>
+            <div style="overflow-x: auto;">
+                <table id="searchResults">
+                    <thead>
+                        <tr>
+                            <th>VIN</th>
+                            <th>Name</th>
+                            <th>Model</th>
+                            <th>Capacity</th>
+                            <th>Color</th>
+                            <th>Plate</th>
+                            <th>Hub</th>
+                            <th>Rate</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Rows dynamically inserted here -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Add Car Section -->
+        <section id="add-car" class="section">
+            <h2>Add Vehicle to Fleet</h2>
+            <form id="addCarForm" onsubmit="event.preventDefault(); handleAddCar();">
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 15px;">
+                    <div class="form-group">
+                        <label for="carVIN_No">VIN Number *</label>
+                        <input type="text" id="carVIN_No" name="carVIN_No" placeholder="e.g. VIN-DX-2005" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="name">Vehicle Brand & Name *</label>
+                        <input type="text" id="name" name="name" placeholder="e.g. Toyota Corolla" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="model">Model Specification *</label>
+                        <input type="text" id="model" name="model" placeholder="e.g. Corolla Cross Hybrid" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="capacity">Passenger Capacity (Seats) *</label>
+                        <input type="number" id="capacity" name="capacity" min="1" max="15" value="4" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="color">Vehicle Color *</label>
+                        <input type="text" id="color" name="color" placeholder="e.g. Pearl White" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="plate_num">License Plate Number *</label>
+                        <input type="text" id="plate_num" name="plate_num" placeholder="e.g. DHA-4821" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="price">Rate (BDT per km) *</label>
+                        <input type="number" step="1" id="price" name="price" value="25" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="pickup_point_id">Assigned Station Hub *</label>
+                        <select id="pickup_point_id" name="pickup_point_id" required style="width: 100%; padding: 10px; border-radius: 5px; border: 1px solid #ddd; margin-top: 5px;">
+                            <option value="1">DriveX Pickup Point 1 (Uttara / Mirpur Hub)</option>
+                            <option value="2">DriveX Pickup Point 2 (Airport / Jasimuddin Hub)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="image_select">Vehicle Photo *</label>
+                        <select id="image_select" name="image_select" style="width: 100%; padding: 10px; border-radius: 5px; border: 1px solid #ddd; margin-top: 5px;">
+                            <option value="Corolla.jpg">Toyota Corolla (Sedan)</option>
+                            <option value="Noah.jpg">Toyota Noah (Van / 7-seater)</option>
+                            <option value="Honda_HR-V.jpg">Honda HR-V (Compact SUV)</option>
+                            <option value="Nissan_X-Trail.jpg">Nissan X-Trail (SUV)</option>
+                            <option value="Prado.jpg">Toyota Prado (Luxury SUV)</option>
+                            <option value="Prius.jpg">Toyota Prius (Hybrid)</option>
+                            <option value="Auris.jpg">Toyota Auris (Hatchback)</option>
+                            <option value="Suzuki-Vitara.jpg">Suzuki Vitara (Crossover)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group" style="margin-top: 15px;">
+                    <label for="description">Vehicle Description & Features</label>
+                    <textarea id="description" name="description" rows="3" placeholder="Highlight notable comfort or safety features of this vehicle..."></textarea>
+                </div>
+                
+                <button type="submit" style="margin-top: 10px;">Add Vehicle to Service</button>
+            </form>
+        </section>
+
+        <!-- Delete Car Section -->
+        <section id="delete-car" class="section">
+            <h2>Decommission Vehicle from Service</h2>
+            <form id="deleteCarForm" onsubmit="event.preventDefault(); handleDeleteCar();">
+                <div class="form-group">
+                    <label for="car_id">Car VIN Number or System ID:</label>
+                    <input type="text" id="car_id" name="car_id" placeholder="e.g. VIN-DX-1001 or 1" required>
+                </div>
+                <button type="submit" style="background: #dc3545;">Decommission Car</button>
+            </form>
+        </section>
+    </main>
+
+    <!-- Scripts -->
+    <script src="static/js/store.js"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            // Setup Staff Name
+            const user = DriveXStore.getCurrentUser();
+            if (user && user.role === 'employee') {
+                document.getElementById('staffName').innerHTML = `<i class="fas fa-user-shield"></i> ${user.name} (${user.position || 'Staff'})`;
+            }
+
+            // Tab Navigation
+            const navLinks = document.querySelectorAll(".nav-link");
+            const sections = document.querySelectorAll(".section");
+
+            navLinks.forEach(link => {
+                link.addEventListener("click", event => {
+                    event.preventDefault();
+                    const targetId = link.getAttribute("data-target");
+
+                    navLinks.forEach(l => l.classList.remove("active-tab"));
+                    link.classList.add("active-tab");
+
+                    sections.forEach(section => {
+                        section.classList.remove("visible");
+                    });
+
+                    const targetSection = document.getElementById(targetId);
+                    if (targetSection) {
+                        targetSection.classList.add("visible");
+                        if (targetId === 'view-cars') renderAllCars();
+                        if (targetId === 'search-car') performSearch();
+                    }
+                });
+            });
+
+            // Initial Render
+            renderAllCars();
+            performSearch();
+        });
+
+        function renderAllCars() {
+            const cars = DriveXStore.getCars();
+            const tbody = document.getElementById('allCarsTbody');
+            document.getElementById('fleetCountBadge').textContent = `${cars.length} vehicles in service`;
+
+            if (cars.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="10" style="text-align: center; color: #888; padding: 20px;">No vehicles found in fleet.</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = cars.map(c => `
+                <tr>
+                    <td><img src="static/image/${c.image_url || 'default.jpg'}" alt="${c.name}" style="width: 50px; height: 35px; object-fit: cover; border-radius: 4px;"></td>
+                    <td><strong>${c.carVIN_No}</strong></td>
+                    <td>${c.name}</td>
+                    <td>${c.model}</td>
+                    <td>${c.capacity}</td>
+                    <td>${c.color}</td>
+                    <td>${c.plate_num}</td>
+                    <td>Hub ${c.pickup_point_id}</td>
+                    <td>BDT ${c.price_per_km}</td>
+                    <td><button type="button" class="action-del-btn" onclick="confirmDeleteCar('${c.id}')"><i class="fas fa-trash-alt"></i> Remove</button></td>
+                </tr>
+            `).join('');
+        }
+
+        function performSearch() {
+            const query = (document.getElementById('search_query').value || '').trim();
+            const cars = DriveXStore.searchCars(query);
+            const tbody = document.querySelector('#searchResults tbody');
+
+            if (!cars || cars.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="8" style="text-align: center; color: #888; padding: 20px;">No matching vehicles found.</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = cars.map(c => `
+                <tr>
+                    <td><strong>${c.carVIN_No}</strong></td>
+                    <td>${c.name}</td>
+                    <td>${c.model}</td>
+                    <td>${c.capacity}</td>
+                    <td>${c.color}</td>
+                    <td>${c.plate_num}</td>
+                    <td>Hub ${c.pickup_point_id}</td>
+                    <td>BDT ${c.price_per_km}/km</td>
+                </tr>
+            `).join('');
+        }
+
+        function handleAddCar() {
+            const newCar = {
+                carVIN_No: document.getElementById('carVIN_No').value.trim(),
+                name: document.getElementById('name').value.trim(),
+                model: document.getElementById('model').value.trim(),
+                capacity: document.getElementById('capacity').value.trim(),
+                color: document.getElementById('color').value.trim(),
+                description: document.getElementById('description').value.trim(),
+                image_url: document.getElementById('image_select').value,
+                plate_num: document.getElementById('plate_num').value.trim(),
+                price: document.getElementById('price').value.trim(),
+                pickup_point_id: document.getElementById('pickup_point_id').value
+            };
+
+            DriveXStore.addCar(newCar);
+            alert(`Vehicle '${newCar.name}' (${newCar.carVIN_No}) added to active fleet successfully!`);
+            document.getElementById('addCarForm').reset();
+
+            // Switch to view-cars tab
+            document.querySelector('[data-target="view-cars"]').click();
+        }
+
+        function handleDeleteCar() {
+            const id = document.getElementById('car_id').value.trim();
+            if (!id) return;
+            confirmDeleteCar(id);
+        }
+
+        function confirmDeleteCar(carIdOrVin) {
+            if (confirm(`Are you sure you want to decommission car '${carIdOrVin}' from the active fleet?`)) {
+                const success = DriveXStore.deleteCar(carIdOrVin);
+                if (success) {
+                    alert(`Car '${carIdOrVin}' decommissioned successfully.`);
+                    renderAllCars();
+                    performSearch();
+                    const input = document.getElementById('car_id');
+                    if (input) input.value = '';
+                } else {
+                    alert(`Car with ID or VIN '${carIdOrVin}' was not found in the fleet.`);
+                }
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register - DriveX Transportation</title>
+    <meta name="description" content="Create a new account with DriveX as a Rider, Employee, or Administrator.">
+    <link rel="icon" type="image/jpeg" href="static/image/pickup.jpg">
+    
+    <!-- Fonts & Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="static/register.css">
+    <style>
+        .register-page-wrapper {
+            width: 100%;
+            max-width: 540px;
+            margin: 2rem auto;
+            padding: 10px;
+        }
+        .register-card {
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
+            padding: 35px 30px;
+            width: 100%;
+        }
+        .register-card h1 {
+            color: #141E30;
+            font-size: 26px;
+            margin-bottom: 8px;
+            text-align: center;
+        }
+        .alert-box {
+            padding: 10px 14px;
+            border-radius: 6px;
+            font-size: 13px;
+            margin-bottom: 15px;
+            display: none;
+        }
+        .alert-error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .alert-success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .role-badge {
+            margin-bottom: 10px;
+            font-size: 13px;
+            font-weight: 500;
+            color: #555;
+        }
+        .btn-register {
+            width: 100%;
+            padding: 12px;
+            background: #243B55;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 15px;
+            cursor: pointer;
+            margin-top: 15px;
+            transition: background-color 0.2s ease;
+        }
+        .btn-register:hover {
+            background: #141E30;
+        }
+        .back-link {
+            color: #243B55;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 500;
+        }
+        .back-link:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="register-page-wrapper">
+        <div class="register-card">
+            <div style="text-align: center; margin-bottom: 10px;">
+                <a href="index.html" style="text-decoration: none; font-size: 22px; font-weight: bold; color: #141E30;">Drive X</a>
+            </div>
+            <h1>Create Account</h1>
+            
+            <div class="social-container" style="text-align: center; margin: 12px 0;">
+                <a href="#" class="social" title="Facebook"><img src="static/image/facebook.jpg" alt="Facebook"></a>
+                <a href="#" class="social" title="LinkedIn"><img src="static/image/linkedin.jpg" alt="LinkedIn"></a>
+                <a href="#" class="social" title="Google"><img src="static/image/google.jpg" alt="Google"></a>
+            </div>
+            
+            <p style="text-align: center; font-size: 12px; color: #666; margin-bottom: 15px;">Enter your details to create an account</p>
+
+            <div id="alertBox" class="alert-box"></div>
+
+            <form id="registerForm" onsubmit="event.preventDefault(); handleRegister();">
+                <div class="infield">
+                    <label for="registrationType" class="role-badge" style="position: static; transform: none; background: none; height: auto;">Account Type</label>
+                    <select id="registrationType" name="registration_type" style="margin-top: 4px;">
+                        <option value="user">Rider (User)</option>
+                        <option value="employee">DriveX Employee</option>
+                        <option value="admin">Administrator</option>
+                    </select>
+                </div>
+
+                <div class="infield">
+                    <input type="text" placeholder="Full Name" name="name" id="name" required autocomplete="name">
+                </div>
+                
+                <div class="infield">
+                    <input type="email" placeholder="Email Address" name="email" id="email" required autocomplete="email">
+                </div>
+
+                <!-- Dynamic Role-Based Fields -->
+                <div id="userFields">
+                    <div class="infield">
+                        <input type="text" placeholder="Driving License Number" name="license" id="license">
+                    </div>
+                </div>
+
+                <div id="employeeFields" style="display: none;">
+                    <div class="infield">
+                        <input type="text" placeholder="Employee ID (e.g. EMP-101)" name="employee_id" id="e_id">
+                    </div>
+                    <div class="infield">
+                        <input type="text" placeholder="Position / Title" name="e_position" id="e_position">
+                    </div>
+                </div>
+
+                <div id="adminFields" style="display: none;">
+                    <div class="infield">
+                        <input type="text" placeholder="Admin ID (e.g. ADM-01)" name="admin_id" id="a_id">
+                    </div>
+                    <div class="infield">
+                        <input type="text" placeholder="Department / Role" name="a_position" id="a_position">
+                    </div>
+                </div>
+
+                <div class="infield">
+                    <input type="text" placeholder="National ID (NID) Number" name="nid" id="nid" required>
+                </div>
+
+                <div class="infield">
+                    <input type="password" placeholder="Password (minimum 6 characters)" name="password" id="password" required minlength="6" autocomplete="new-password">
+                </div>
+
+                <button type="submit" class="btn-register">Sign Up</button>
+                
+                <div style="text-align: center; margin-top: 20px; font-size: 13px;">
+                    <p>Already have an account? <a href="login.html" style="color: #243B55; font-weight: 600;">Sign in</a></p>
+                    <a href="index.html" class="back-link" style="margin-top: 10px; display: inline-block;"><i class="fas fa-arrow-left"></i> Back to Homepage</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="static/js/store.js"></script>
+    <script>
+        const registrationType = document.getElementById('registrationType');
+        const userFields = document.getElementById('userFields');
+        const employeeFields = document.getElementById('employeeFields');
+        const adminFields = document.getElementById('adminFields');
+        const alertBox = document.getElementById('alertBox');
+
+        function updateRoleFields() {
+            const role = registrationType.value;
+            userFields.style.display = role === 'user' ? 'block' : 'none';
+            employeeFields.style.display = role === 'employee' ? 'block' : 'none';
+            adminFields.style.display = role === 'admin' ? 'block' : 'none';
+        }
+
+        registrationType.addEventListener('change', updateRoleFields);
+
+        function showAlert(message, type) {
+            alertBox.textContent = message;
+            alertBox.className = `alert-box alert-${type}`;
+            alertBox.style.display = 'block';
+        }
+
+        function handleRegister() {
+            const name = document.getElementById('name').value.trim();
+            const email = document.getElementById('email').value.trim();
+            const nid = document.getElementById('nid').value.trim();
+            const password = document.getElementById('password').value.trim();
+            const role = registrationType.value;
+
+            if (!name || !email || !nid || !password) {
+                showAlert('All standard fields are required!', 'error');
+                return;
+            }
+
+            const formData = {
+                name,
+                email,
+                nid,
+                password,
+                role
+            };
+
+            if (role === 'user') {
+                formData.license = document.getElementById('license').value.trim() || 'DL-PENDING';
+            } else if (role === 'employee') {
+                formData.employee_id = document.getElementById('e_id').value.trim() || 'EMP-' + Math.floor(100 + Math.random() * 900);
+                formData.e_position = document.getElementById('e_position').value.trim() || 'Fleet Associate';
+            } else if (role === 'admin') {
+                formData.admin_id = document.getElementById('a_id').value.trim() || 'ADM-' + Math.floor(100 + Math.random() * 900);
+                formData.a_position = document.getElementById('a_position').value.trim() || 'System Manager';
+            }
+
+            const result = DriveXStore.register(formData);
+
+            if (result.success) {
+                showAlert('Account created successfully! Redirecting...', 'success');
+                setTimeout(() => {
+                    if (role === 'employee') {
+                        window.location.href = 'employee_dashboard.html';
+                    } else {
+                        window.location.href = 'user_dashboard.html';
+                    }
+                }, 800);
+            } else {
+                showAlert(result.message || 'Registration failed. Please check your inputs.', 'error');
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', updateRoleFields);
+    </script>
+</body>
+</html>

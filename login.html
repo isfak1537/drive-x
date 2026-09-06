@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - DriveX Transportation</title>
+    <meta name="description" content="Sign in to your DriveX account as User, Employee, or Administrator.">
+    <link rel="icon" type="image/jpeg" href="static/image/pickup.jpg">
+    
+    <!-- Fonts & Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="static/register.css">
+    <style>
+        .login-page-wrapper {
+            width: 100%;
+            max-width: 520px;
+            margin: 2rem auto;
+            padding: 10px;
+        }
+        .login-card {
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
+            padding: 35px 30px;
+            width: 100%;
+        }
+        .login-card h1 {
+            color: #141E30;
+            font-size: 28px;
+            margin-bottom: 8px;
+            text-align: center;
+        }
+        .demo-pills {
+            display: flex;
+            gap: 8px;
+            margin: 15px 0 20px 0;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .demo-pill {
+            background: #eef2f7;
+            border: 1px solid #ccd8e6;
+            color: #141E30;
+            font-size: 11px;
+            font-weight: 600;
+            padding: 6px 12px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .demo-pill:hover {
+            background: #141E30;
+            color: #fff;
+        }
+        .alert-box {
+            padding: 10px 14px;
+            border-radius: 6px;
+            font-size: 13px;
+            margin-bottom: 15px;
+            display: none;
+        }
+        .alert-error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .alert-success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .back-home {
+            display: inline-block;
+            margin-top: 15px;
+            color: #243B55;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 500;
+        }
+        .back-home:hover {
+            text-decoration: underline;
+        }
+        .role-selection-wrapper {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin: 15px 0;
+            font-size: 14px;
+        }
+        .role-selection-wrapper label {
+            position: static;
+            transform: none;
+            width: auto;
+            height: auto;
+            background: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            color: #333;
+            font-weight: 500;
+        }
+        .role-selection-wrapper input {
+            width: auto;
+            margin: 0;
+        }
+        .btn-submit {
+            width: 100%;
+            padding: 12px;
+            background: #243B55;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 15px;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: background-color 0.2s ease;
+        }
+        .btn-submit:hover {
+            background: #141E30;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-page-wrapper">
+        <div class="login-card">
+            <div style="text-align: center; margin-bottom: 10px;">
+                <a href="index.html" style="text-decoration: none; font-size: 22px; font-weight: bold; color: #141E30;">Drive X</a>
+            </div>
+            <h1>Sign in</h1>
+            
+            <div class="social-container" style="text-align: center; margin: 15px 0;">
+                <a href="#" class="social" title="Facebook"><img src="static/image/facebook.jpg" alt="Facebook"></a>
+                <a href="#" class="social" title="LinkedIn"><img src="static/image/linkedin.jpg" alt="LinkedIn"></a>
+                <a href="#" class="social" title="Google"><img src="static/image/google.jpg" alt="Google"></a>
+            </div>
+            
+            <p style="text-align: center; font-size: 12px; color: #666; margin-bottom: 10px;">Quick Demo Accounts (Click to Fill):</p>
+            <div class="demo-pills">
+                <button type="button" class="demo-pill" onclick="fillDemo('user')">Demo User</button>
+                <button type="button" class="demo-pill" onclick="fillDemo('employee')">Demo Employee</button>
+                <button type="button" class="demo-pill" onclick="fillDemo('admin')">Demo Admin</button>
+            </div>
+
+            <div id="alertBox" class="alert-box"></div>
+
+            <form id="loginForm" onsubmit="event.preventDefault(); handleLogin();">
+                <div class="infield">
+                    <input type="email" placeholder="Email" name="email" id="loginEmail" required autocomplete="email">
+                </div>
+                <div class="infield">
+                    <input type="password" placeholder="Password" name="password" id="loginPassword" required autocomplete="current-password">
+                </div>
+
+                <div class="role-selection-wrapper">
+                    <label><input type="radio" name="role" value="user" checked> User</label>
+                    <label><input type="radio" name="role" value="employee"> Employee</label>
+                    <label><input type="radio" name="role" value="admin"> Admin</label>
+                </div>
+
+                <button type="submit" class="btn-submit">Sign In</button>
+                
+                <div style="text-align: center; margin-top: 15px; font-size: 13px;">
+                    <p>Don't have an account? <a href="register.html" style="color: #243B55; font-weight: 600;">Sign up</a></p>
+                    <a href="index.html" class="back-home"><i class="fas fa-arrow-left"></i> Back to Homepage</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="static/js/store.js"></script>
+    <script>
+        function fillDemo(role) {
+            const emailInput = document.getElementById('loginEmail');
+            const passwordInput = document.getElementById('loginPassword');
+            const roleRadio = document.querySelector(`input[name="role"][value="${role}"]`);
+
+            if (role === 'user') {
+                emailInput.value = 'user@drivex.com';
+                passwordInput.value = 'password123';
+            } else if (role === 'employee') {
+                emailInput.value = 'employee@drivex.com';
+                passwordInput.value = 'password123';
+            } else if (role === 'admin') {
+                emailInput.value = 'admin@drivex.com';
+                passwordInput.value = 'password123';
+            }
+            if (roleRadio) roleRadio.checked = true;
+
+            showAlert(`Demo credentials loaded for ${role}. Click 'Sign In' to proceed.`, 'success');
+        }
+
+        function showAlert(message, type) {
+            const alertBox = document.getElementById('alertBox');
+            alertBox.textContent = message;
+            alertBox.className = `alert-box alert-${type}`;
+            alertBox.style.display = 'block';
+        }
+
+        function handleLogin() {
+            const email = document.getElementById('loginEmail').value.trim();
+            const password = document.getElementById('loginPassword').value.trim();
+            const roleEl = document.querySelector('input[name="role"]:checked');
+            const role = roleEl ? roleEl.value : 'user';
+
+            if (!email || !password) {
+                showAlert('Please fill in both email and password fields.', 'error');
+                return;
+            }
+
+            const result = DriveXStore.login(email, password, role);
+
+            if (result.success) {
+                showAlert('Login successful! Redirecting...', 'success');
+                setTimeout(() => {
+                    if (role === 'employee') {
+                        window.location.href = 'employee_dashboard.html';
+                    } else if (role === 'admin') {
+                        window.location.href = 'index.html';
+                    } else {
+                        window.location.href = 'user_dashboard.html';
+                    }
+                }, 600);
+            } else {
+                showAlert(result.message || 'Invalid email or password.', 'error');
+            }
+        }
+    </script>
+</body>
+</html>
